@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CRAFTVERSO 3D</title>
+  <link rel="stylesheet" href="styles/main.css" />
+</head>
+<body>
+  <div id="game-container"></div>
+
+  <div id="crosshair" class="hidden">+</div>
+
+  <!-- HUD Superior -->
+  <div id="top-hud" class="hidden">
+    <div class="hud-chip" id="coords-display">X: 0 Y: 0 Z: 0</div>
+    <div class="hud-chip" id="mode-display">Sobrevivencia</div>
+    <div class="hud-chip" id="time-display">Dia</div>
+    <div class="hud-chip hidden" id="room-display">Sala: -</div>
+  </div>
+
+  <!-- Notificacao flutuante -->
+  <div id="toast-msg" class="hidden"></div>
+
+  <!-- HUD Inferior: Vida, Fome e Hotbar -->
+  <div id="bottom-hud" class="hidden">
+    <div class="status-bars">
+      <div class="hearts" id="hearts-bar"></div>
+      <div class="selected-name" id="selected-item-name">Mao</div>
+      <div class="hunger" id="hunger-bar"></div>
+    </div>
+    <div class="hotbar" id="hotbar"></div>
+    <div class="mini-hints">Shift: Correr • C: Agachar • E: Inventario/Criar • V: 3a Pessoa • F: Voar (So Criativo) • ESC: Menu</div>
+  </div>
+
+  <!-- MENU PRINCIPAL ESTILO MINECRAFT BEDROCK (COM PERSONAGEM 3D A DIREITA) -->
+  <div id="menu-overlay">
+    <div class="mc-lobby">
+      <div class="mc-left-panel">
+        <div class="title-wrap">
+          <div class="edition-badge">EDICAO 3D COMPLETA</div>
+          <h1 class="mc-logo">CRAFTVERSO</h1>
+          <div class="mc-splash">Vilas, Cavernas, Animais, Monstros &amp; Multiplayer!</div>
+        </div>
+
+        <div class="mode-selector">
+          <button id="mode-survival-btn" class="mode-btn active" type="button">Sobrevivencia</button>
+          <button id="mode-creative-btn" class="mode-btn" type="button">Criativo (Todos Itens)</button>
+        </div>
+
+        <div class="player-name-row">
+          <label for="player-name-input">Seu Nome:</label>
+          <input id="player-name-input" type="text" value="" placeholder="Digite seu nome..." maxlength="16" />
+        </div>
+
+        <div class="menu-buttons">
+          <button id="play-single-btn" class="mc-btn primary" type="button">JOGAR (UM JOGADOR)</button>
+          <button id="new-world-btn" class="mc-btn" type="button">GERAR NOVO MUNDO</button>
+        </div>
+
+        <div class="multiplayer-box">
+          <div class="mp-title">MULTIPLAYER ONLINE / REDE LOCAL</div>
+          <div class="mp-row">
+            <input id="room-code-input" type="text" placeholder="Codigo da sala (vazio p/ gerar)" maxlength="10" />
+            <button id="create-mp-btn" class="mc-btn small primary" type="button">Criar Sala</button>
+            <button id="join-mp-btn" class="mc-btn small" type="button">Entrar</button>
+          </div>
+          <div id="mp-status" class="mp-status">Conecte amigos na mesma rede com npm start.</div>
+        </div>
+      </div>
+
+      <!-- Painel do Personagem 3D (igual a 1a foto) -->
+      <div class="mc-right-panel">
+        <div class="skin-nametag" id="skin-name-display">Alex Aventureiro</div>
+        <div id="skin-preview-3d" class="skin-preview-box"></div>
+        <div class="skin-controls">
+          <button id="prev-skin-btn" class="mc-btn small" type="button">&lt;</button>
+          <span id="skin-counter">1 / 10</span>
+          <button id="next-skin-btn" class="mc-btn small" type="button">&gt;</button>
+        </div>
+        <div class="controls-mini">
+          <div><strong>WASD</strong> Andar • <strong>Shift</strong> Correr • <strong>C</strong> Agachar</div>
+          <div><strong>Esq</strong> Quebrar/Atacar • <strong>Dir</strong> Colocar/Usar</div>
+          <div><strong>E</strong> Inventario &amp; Crafting • <strong>V</strong> Camera</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INVENTARIO & CRAFTING (TECLA E) -->
+  <div id="inventory-modal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="inv-title">Inventario &amp; Criacao</h2>
+        <button id="close-inv-btn" class="mc-btn small" type="button">Fechar (E)</button>
+      </div>
+
+      <div id="creative-tabs" class="inv-tabs hidden">
+        <button class="tab-btn active" data-cat="blocks">Blocos</button>
+        <button class="tab-btn" data-cat="building">Portas/Janelas/Vila</button>
+        <button class="tab-btn" data-cat="tools">Ferramentas &amp; Armas</button>
+        <button class="tab-btn" data-cat="food">Comidas &amp; Plantas</button>
+        <button class="tab-btn" data-cat="eggs">Ovos de Invocacao</button>
+      </div>
+
+      <div class="inv-body">
+        <div class="inv-section">
+          <h3 id="inv-grid-title">Seus Itens (clique para equipar na hotbar)</h3>
+          <div id="inv-grid" class="item-grid"></div>
+        </div>
+
+        <div id="crafting-section" class="inv-section">
+          <h3>Mesa de Criacao (Crafting)</h3>
+          <div id="crafting-list" class="crafting-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE BAU DA VILA -->
+  <div id="chest-modal" class="modal hidden">
+    <div class="modal-card small-card">
+      <div class="modal-header">
+        <h2>Bau da Vila</h2>
+        <button id="close-chest-btn" class="mc-btn small" type="button">Fechar</button>
+      </div>
+      <p class="chest-hint">Clique nos itens para guardar no seu inventario!</p>
+      <div id="chest-grid" class="item-grid"></div>
+      <button id="take-all-chest-btn" class="mc-btn primary" type="button" style="margin-top:12px;width:100%;">Pegar Tudo</button>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    if (typeof window.io !== "function") {
+      var s = document.createElement("script");
+      s.src = "https://cdn.socket.io/4.7.5/socket.io.min.js";
+      document.head.appendChild(s);
+    }
+  </script>
+  <script src="js/items.js"></script>
+  <script src="js/textures.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/entities.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
